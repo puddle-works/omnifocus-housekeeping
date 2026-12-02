@@ -1,0 +1,54 @@
+{
+  "criteria": [
+    {
+      "id": "AC1",
+      "tests": [
+        "AC1: an on-hold project untouched for more than staleDays is reported with name, id and days",
+        "AC1, AC2: both agreed phrases reach the recipe, as the router matches them",
+        "run arguments apply the specification defaults",
+        "the recipe runs with the default staleDays and asks for nothing",
+        "run reads OmniFocus once and returns the stale projects",
+        "the result resource holds the items and the whole report",
+        "the recipe answers with the whole report, even past 20 projects"
+      ]
+    },
+    {
+      "id": "AC2",
+      "tests": [
+        "AC1, AC2: both agreed phrases reach the recipe, as the router matches them",
+        "the recipe runs with the default staleDays and asks for nothing"
+      ]
+    },
+    {
+      "id": "AC3",
+      "tests": [
+        "AC3: staleDays decides which projects are stale",
+        "AC3: a project untouched for exactly staleDays days is not reported",
+        "AC3: a project untouched for staleDays days and one hour is reported, as whole days"
+      ]
+    },
+    {
+      "id": "AC4",
+      "tests": [
+        "AC4: active, completed and dropped projects are never reported",
+        "AC4: an on-hold project in a dropped folder is effectively dropped and not reported",
+        "run reads OmniFocus once and returns the stale projects"
+      ]
+    },
+    {
+      "id": "AC5",
+      "tests": [
+        "AC5: with nothing stale the report is empty",
+        "with nothing stale the result has no report",
+        "AC5: with nothing stale the recipe answers exactly the agreed words"
+      ]
+    },
+    {
+      "id": "AC6",
+      "tests": [
+        "AC6: the read script only reads project properties and changes nothing",
+        "reads every project through osascript's JavaScript, with a time limit under the recipe's 10 s"
+      ]
+    }
+  ]
+}

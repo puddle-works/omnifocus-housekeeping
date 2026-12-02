@@ -463,3 +463,30 @@ Deno.test("the workflow's staleDays input matches the method's", async () => {
 Deno.test("the app has no settings", () => {
   assertEquals(Object.keys(GlobalArgsSchema.shape), []);
 });
+
+Deno.test("run logs the limit it starts with and how many it found", async () => {
+  using _runStub = stub(
+    behaviour,
+    "run",
+    () => Promise.resolve([{ name: "Garden", id: "g1", daysSinceChange: 200 }]),
+  );
+  const logged: Array<[string, Record<string, unknown>]> = [];
+  await model.methods.run.execute({ staleDays: 30 }, {
+    globalArgs: SETTINGS,
+    writeResource: (_specName, name) => Promise.resolve({ name }),
+    logger: {
+      info: (message: string, values: Record<string, unknown>) => {
+        logged.push([message, values]);
+      },
+    },
+  });
+  assertEquals(logged, [
+    [
+      "Reading OmniFocus for on-hold projects untouched for more than {days} days",
+      {
+        days: 30,
+      },
+    ],
+    ["Found {count} stale on-hold projects", { count: 1 }],
+  ]);
+});

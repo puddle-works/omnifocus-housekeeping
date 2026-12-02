@@ -264,6 +264,10 @@ export const behaviour = { run };
 
 interface MethodContext {
   globalArgs: GlobalArgs;
+  /** swamp always passes one; optional so a bare test context still runs. */
+  logger?: {
+    info: (message: string, values: Record<string, unknown>) => void;
+  };
   writeResource: (
     specName: string,
     name: string,
@@ -291,7 +295,14 @@ export const model = {
         "Report the on-hold OmniFocus projects untouched for more than a number of days, without changing anything.",
       arguments: RunArgsSchema,
       execute: async (args: RunArgs, context: MethodContext) => {
+        context.logger?.info(
+          "Reading OmniFocus for on-hold projects untouched for more than {days} days",
+          { days: args.staleDays },
+        );
         const items = await behaviour.run(args, context.globalArgs);
+        context.logger?.info("Found {count} stale on-hold projects", {
+          count: items.length,
+        });
         const text = reportText(items, args.staleDays);
         const result: Result = {
           args,
