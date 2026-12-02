@@ -167,6 +167,7 @@ export async function runCommand(
   timeoutMs: number,
 ): Promise<CommandResult> {
   const signal = AbortSignal.timeout(timeoutMs);
+  // swamp-quality-ignore deno-command: osascript is the only way to read OmniFocus
   const out = await new Deno.Command(command, {
     args,
     stdout: "piped",
