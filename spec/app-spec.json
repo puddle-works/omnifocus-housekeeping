@@ -1,0 +1,50 @@
+{
+  "apiVersion": "puddleworks.dev/app-spec/v1",
+  "kind": "AppSpec",
+  "name": "omnifocus-housekeeping",
+  "title": "OmniFocus housekeeping CLI",
+  "specification": {
+    "purpose": "Report the on-hold OmniFocus projects untouched for more than a number of days, without changing anything.",
+    "inputs": [
+      {
+        "name": "staleDays",
+        "type": "integer",
+        "description": "An on-hold project untouched for more than this many days is reported as stale.",
+        "required": false,
+        "default": 90
+      }
+    ],
+    "output": "A list of the stale on-hold projects, each with its name, OmniFocus ID and days since it last changed. With none, the answer is exactly \"OmniFocus has nothing to tidy.\"",
+    "outOfScope": [
+      "Empty projects, finished projects, duplicate tasks and open-task counts",
+      "Dropping, deleting or changing anything in OmniFocus",
+      "Merging, renaming or moving tasks",
+      "Other todo systems, and triaging new todos (request #7)"
+    ],
+    "settings": [],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "omnifocus housekeeping report",
+          "answer": "The on-hold projects in OmniFocus untouched for more than 90 days, each with its name, ID and days since it last changed."
+        },
+        {
+          "phrase": "what needs tidying in omnifocus",
+          "answer": "The same report: the stale on-hold projects."
+        }
+      ],
+      "pieces": [],
+      "whenEmpty": "OmniFocus has nothing to tidy."
+    },
+    "recordedBy": "Mark Ellens",
+    "recordedAt": "2026-12-02T12:53:28.383Z"
+  },
+  "delivery": {
+    "method": "packaged_script"
+  },
+  "source": {
+    "url": "http://127.0.0.1:3002/requests/f69e315a-7fb1-4194-a902-0361fc0aef3b",
+    "version": 2,
+    "specHash": "48eb4509933853b6356bd5bad02235b8dce34c325e5f98c5abd41e0d4205f2d5"
+  }
+}

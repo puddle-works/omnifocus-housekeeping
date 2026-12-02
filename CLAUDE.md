@@ -77,3 +77,97 @@ It holds one puddle: one extension with one bounded purpose.
 
 [adr]: https://github.com/puddle-works/puddleworks-apps/blob/main/docs/adr/ADR-004-one-repo-per-puddle.md
 [ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
+
+<!-- BEGIN puddleworks-factory app section -->
+# omnifocus-housekeeping
+
+OmniFocus housekeeping CLI. Built by puddleworks-factory from the app spec `omnifocus-housekeeping`;
+the specification below was agreed before it was handed over.
+
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/f69e315a-7fb1-4194-a902-0361fc0aef3b), version 2, hash `48eb4509933853b6356bd5bad02235b8dce34c325e5f98c5abd41e0d4205f2d5`.
+
+## Bounded purpose
+
+Report the on-hold OmniFocus projects untouched for more than a number of days, without changing anything.
+
+## Inputs (the run form)
+
+- `staleDays` (integer, `90`) — An on-hold project untouched for more than this many days is reported as stale.
+
+## Settings (set once per model instance)
+
+None.
+
+## Output
+
+A list of the stale on-hold projects, each with its name, OmniFocus ID and days since it last changed. With none, the answer is exactly "OmniFocus has nothing to tidy."
+
+## Out of scope
+
+- Empty projects, finished projects, duplicate tasks and open-task counts
+- Dropping, deleting or changing anything in OmniFocus
+- Merging, renaming or moving tasks
+- Other todo systems, and triaging new todos (request #7)
+
+Anything on this list, or anything beyond the purpose above, needs a new
+spec. Do not add it here, and do not add permissions or secrets the
+settings above do not name.
+
+## Finishing the draft
+
+1. Replace the `run` stub in `extensions/models/omnifocus_housekeeping.ts` with the
+   real behaviour. Keep the argument names: the workflow and the run form
+   depend on them.
+2. Give `ResultSchema.items` the shape of the output above, and add tests for
+   the behaviour to `extensions/models/omnifocus_housekeeping_test.ts`. Leave the
+   generated tests as they are: they stub `run`, so they keep passing. Tests
+   of the behaviour call `run` directly with working settings.
+3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
+   same flags to the "Test it" command in `README.md` and to the test commands
+   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
+   `test` target.
+4. `deno check` and `deno test` must pass before review.
+
+A web UI is Preact rendered on the server, written with `h()` in `.ts`,
+because the swamp registry rejects `.tsx`. The Factory's viewer works this
+way.
+
+## Recipe
+
+These phrases were agreed for this app:
+
+- "omnifocus housekeeping report": The on-hold projects in OmniFocus untouched for more than 90 days, each with its name, ID and days since it last changed.
+- "what needs tidying in omnifocus": The same report: the stale on-hold projects.
+
+`workflows/workflow-omnifocus-housekeeping-recipe.yaml` sends them to `run`. To finish it:
+
+1. In its `puddlerouterRecipe` tag, set `each.line` to one line of the answer,
+   using fields of each item in `items`, like `{title}`, and make
+   `template` read as the answer should.
+2. You may widen `pattern`, but must not drop an example phrase.
+3. Readiness checks each phrase, and the build result reports how each went.
+
+A recipe calls one method, and has 10 s to answer before the router gives up on it.
+
+- If the entry point ends up with several steps, keep one method that does them
+  all by calling the code directly, and point the recipe at it. Never start
+  `swamp` on the same instance from a method: it waits on its own lock until it
+  fails.
+- If that takes too long, or a step belongs to another extension, add a method
+  that answers from the latest stored result (`context.readResource`), starts
+  nothing new, and says so when nothing has run yet. In the recipe workflow, set
+  `methodName`, and `dataName`, `each` and `template` to fit it.
+- If it needs free text, no recipe can call it: delete the file, take it out of
+  the manifest's `workflows:` and remove the manifest's `puddlerouter-recipe` label.
+  Readiness says so, and no example is reported.
+
+If the recipe's method changes nothing at all, add `effects-read` to the
+manifest's labels: the recipe then answers without asking first, and readiness
+runs it to time it. Otherwise readiness doesn't run it, so time it yourself on
+something safe.
+
+Whoever installs it needs the model instance `omnifocus-housekeeping-model`.
+A collective other than `@puddleworks` also needs an `allow:` entry in their
+`puddlerouter.yaml`.
+
+<!-- END puddleworks-factory app section -->

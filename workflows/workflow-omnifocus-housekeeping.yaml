@@ -1,0 +1,35 @@
+id: adb68f93-a694-4619-a3be-568b42377e4c
+name: "@puddleworks/omnifocus-housekeeping"
+description: "Report the on-hold OmniFocus projects untouched for more than a number of days, without changing anything."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties:
+    staleDays:
+      type: integer
+      description: "An on-hold project untouched for more than this many days is reported as stale."
+      default: 90
+  required: []
+
+jobs:
+  - name: main
+    description: "Run omnifocus-housekeeping once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "A list of the stale on-hold projects, each with its name, OmniFocus ID and days since it last changed. With none, the answer is exactly \"OmniFocus has nothing to tidy.\""
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: omnifocus-housekeeping-model
+          methodName: run
+          inputs:
+            staleDays: ${{ inputs.staleDays }}

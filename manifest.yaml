@@ -1,0 +1,17 @@
+manifestVersion: 1
+name: "@puddleworks/omnifocus-housekeeping"
+version: "2026.12.02.1"
+description: "Report the on-hold OmniFocus projects untouched for more than a number of days, without changing anything."
+repository: "https://github.com/puddle-works/omnifocus-housekeeping"
+license: MIT
+visibility: private
+labels:
+  - puddlerouter-recipe
+additionalFiles:
+  - README.md
+  - LICENSE
+models:
+  - omnifocus_housekeeping.ts
+workflows:
+  - workflow-omnifocus-housekeeping.yaml
+  - workflow-omnifocus-housekeeping-recipe.yaml
