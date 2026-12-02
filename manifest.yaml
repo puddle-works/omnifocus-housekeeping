@@ -4,7 +4,7 @@ version: "2026.12.02.1"
 description: "Report the on-hold OmniFocus projects untouched for more than a number of days, without changing anything."
 repository: "https://github.com/puddle-works/omnifocus-housekeeping"
 license: MIT
-visibility: private
+visibility: public
 labels:
   - puddlerouter-recipe
   - effects-read
