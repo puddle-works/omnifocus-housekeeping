@@ -6,8 +6,8 @@
  *
  * Run with: make test
  */
-import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1";
-import { parse } from "jsr:@std/yaml@1";
+import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1.0.19";
+import { parse } from "jsr:@std/yaml@1.0.10";
 
 const dir = new URL("../../workflows/", import.meta.url);
 const uuid =

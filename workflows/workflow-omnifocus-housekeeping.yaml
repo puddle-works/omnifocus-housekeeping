@@ -12,7 +12,8 @@ inputs:
   properties:
     staleDays:
       type: integer
-      description: "An on-hold project untouched for more than this many days is reported as stale."
+      description: "An on-hold project untouched for more than this many days (24-hour periods) is reported as stale."
+      minimum: 0
       default: 90
   required: []
 
