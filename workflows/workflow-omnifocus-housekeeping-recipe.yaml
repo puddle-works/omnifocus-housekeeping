@@ -1,0 +1,30 @@
+id: 90232557-f6ca-4575-9e59-9242857cf40e
+name: "@puddleworks/omnifocus-housekeeping-recipe"
+description: "Answer the phrases agreed for omnifocus-housekeeping."
+version: 1
+tags:
+  maxReruns: "3"
+  maxWallClock: "1m"
+  puddlerouterRecipe: '{"id":"omnifocus-housekeeping","extension":"@puddleworks/omnifocus-housekeeping","pattern":"^(?:omnifocus housekeeping report|what needs tidying in omnifocus)(?: ?[?.!]+)?$","dataName":"result","inputs":{},"each":{"path":"report","line":"{text}"},"template":"{lines}","empty":"OmniFocus has nothing to tidy.","source":{"url":"http://127.0.0.1:3002/requests/f69e315a-7fb1-4194-a902-0361fc0aef3b","version":2}}'
+
+inputs:
+  type: object
+  properties: {}
+  required: []
+
+jobs:
+  - name: main
+    description: "Run omnifocus-housekeeping once for a phrase agreed for it."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "A list of the stale on-hold projects, each with its name, OmniFocus ID and days since it last changed. With none, the answer is exactly \"OmniFocus has nothing to tidy.\""
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: omnifocus-housekeeping-model
+          methodName: run
+          inputs: {}

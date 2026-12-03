@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/omnifocus-housekeeping",
+  "version": "2026.12.02.1",
+  "reviewedAt": "2026-12-03T07:56:18Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: The app has no settings (GlobalArgsSchema is empty, tested) and reads no credentials, vault or env. The only access it needs is macOS Automation permission for OmniFocus, which the spec's scripting-interface constraint implies and the README explains. The SWAMP_API_KEY and SWAMP_SIGNIN_TOKEN secrets in ci.yml are for the publish dry run only, not the app."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "Round 1's issue is fixed. execute now logs on entry ('Reading OmniFocus for on-hold projects untouched for more than {days} days', {days: staleDays}) and after the read ('Found {count} stale on-hold projects', {count}), using swamp's structured placeholders as sibling apps do (aerospace, harvester, capture-next). Nothing sensitive is logged: no project names or ids. A test checks both calls and their values. One cosmetic nit (low): both messages are always plural, so staleDays 1 logs '1 days' and one result logs '1 stale on-hold projects', although reportText already handles the singular with days(). A failed read is not logged by the method, but swamp records the thrown error, which is enough."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: Every failure throws before writeResource. A timeout says OmniFocus did not answer within 8 s and how to allow Automation. I ran runCommand against sleep 5 with a 500 ms limit and it resolved with code 143 and timedOut true, so the timeout branch is live. A non-zero exit carries osascript's stderr. Bad JSON or a bad shape is wrapped as 'OmniFocus answered with something unexpected'. Unequal lists, or ids that change between the first and last read, are refused. All of these are tested. A missing osascript binary would surface Deno's raw spawn error, which is acceptable for a macOS-only app."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "make test: 35 passed, 0 failed (re-run at 1b1e1b5). The new test 'run logs the limit it starts with and how many it found' stubs behaviour.run and checks the exact log calls. spec/acceptance.json, added since round 1, maps AC1 to AC6 to 20 test references. Every name exists in the test files, and each test really checks its criterion. AC1: the filter test, the default of 90, router matching and the whole-report render. AC2: the second phrase matching, with no inputs. AC3: the exact-boundary, plus-one-hour and limit tests. AC4: active, done and dropped, plus the dropped folder. AC5: the empty report, an empty result.report and recipe.empty equal to whenEmpty. AC6: getters only in READ_SCRIPT, and the exec call runs exactly READ_SCRIPT. AC6 'unchanged after any run' is only checked statically in tests. The live before/after snapshot in the change summary (54 projects identical) covers the rest, which is adequate for a read-only script. Round 1's remaining note stands: runCommand has no unit test but was probed by hand."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: Read-only: a rerun reads again and overwrites the single 'result' instance. An interrupted run leaves nothing behind in OmniFocus or swamp, because nothing is written until the read and filter succeed."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "The change only adds an optional logger to MethodContext, matching the shape swamp passes (info(message, values)). Otherwise carried from round 1: No HTTP. The external contract is osascript's JXA output. It is validated with zod (strings, ISO datetimes or null), all six arrays must be the same length, and ids are read again to catch a change mid-read. The script uses only the id, status, effectiveStatus, name and modificationDate getters on flattenedProjects, with no pagination concern."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: One child process per run. Deno.Command.output() drains both pipes, and AbortSignal.timeout(8000) kills the child (verified: SIGTERM, code 143). No temp files, handles or cloud resources."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: Published files are omnifocus_housekeeping.ts, the two workflows, README.md and LICENSE. They contain no real OmniFocus project names or ids (the fixtures use 'Project a', 'Garden' and 'g1') and no emails. The README and the recipe tag's source link to the loopback Capture page http://127.0.0.1:3002/..., and the README links to CLAUDE.md, which is not in additionalFiles. Both are the Factory template's convention, shared with published siblings such as stale-repos. The README says 54 projects were checked, as the plan asked: harmless. Visibility is public in manifest.yaml and ci.yml, as recorded."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: All schemas are plain z.object with no passthrough. staleDays is int, min 0, default 90 (tested: -1 and 1.5 are refused, 0 is accepted), and the workflow input has minimum 0 and default 90 (tested). ResultSchema has typed items, report limited to max(1) of {text}, and an ISO ranAt. The written result parses against ResultSchema (tested)."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: The result resource has lifetime infinite and garbageCollection 20, so the history is bounded."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: A read-only report with one run method, not a CRUD lifecycle. Create, update and delete in OmniFocus are explicitly out of scope."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: Nothing is mutated. The manifest's effects-read label is accurate: the read script has only getters (tested), and my before/after check found OmniFocus unchanged."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: One spec ('result') and one fixed instance name 'result', written once per run, which matches the recipe's dataName. There is no collision."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: The method never reads back stored state, and contracts.ts is empty because no workflow reads another model's data.latest (contracts-check passed)."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "Carried from round 1 (commit e7fe545): the change since then (two log calls and an optional logger on MethodContext, one test, spec/acceptance.json) does not touch this dimension. .latest.previous in the round record was null, so round 1's verdict is taken from Factory's review-round1.json. Round 1 note: This is the first version, 2026.12.02.1, and nothing has been published yet. The model version matches the manifest."
+    }
+  ]
+}

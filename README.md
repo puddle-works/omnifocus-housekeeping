@@ -1,60 +1,77 @@
-# puddle-template
+# OmniFocus housekeeping CLI
 
-Template for a puddle repo ([ADR-004][adr]): one repo per puddle, created from
-this one. A repo made from it passes `make test` and a publish dry run before
-anything is written.
+Report the on-hold OmniFocus projects untouched for more than a number of days, without changing anything.
 
-## What is in it
+## For the user
 
-| Path | What it is |
-|---|---|
-| `.swamp.yaml`, `.gitignore`, `CLAUDE.md` | Swamp repo files from `swamp repo init` |
-| `extensions/models/` | The puddle's extension and its tests. Ships with a placeholder `example.ts` |
-| `workflows/` | Swamp workflows. Each one needs a `workflow-*.yaml` file name, its own UUID `id`, and `maxReruns` and `maxWallClock` tags. swamp skips a file without the name or the id |
-| `manifest.yaml` | The extension's publish manifest (placeholder; `models:` lists bare file names) |
-| `contracts.ts` | Maps model instances that workflows read to the data they write |
-| `Makefile`, `puddle.mk` | `make test`, `contracts-check`, `guardrails-check`, `publish` |
-| `.github/workflows/ci.yml` | Tests plus the reusable checks and publish dry run from [puddle-tooling][tooling] |
-| `optional/launcher/` | Containerfile skeleton for a puddle that ships a launcher |
+Your builder will give you a one-line command to run it. It asks for the values below.
 
-## Make a puddle from it
+| What to enter | Kind | Default |
+|---|---|---|
+| An on-hold project untouched for more than this many days (24-hour periods) is reported as stale. | integer, 0 or more | `90` |
 
-Click **Use this template** on GitHub, or:
+**You get:** A list of the stale on-hold projects, each with its name, OmniFocus ID and days since it last changed, most stale first. With none, the answer is exactly "OmniFocus has nothing to tidy."
 
-```sh
-gh repo create puddle-works/<slug> --template puddle-works/puddle-template --private
+Or ask the router: "omnifocus housekeeping report" or "what needs tidying in
+omnifocus". Both use 90 days.
+
+It only reads OmniFocus. It never drops, deletes, edits or moves anything.
+
+What counts:
+
+- **On hold:** the project is on hold, and so is every folder it is in. An
+  on-hold project inside a dropped folder counts as dropped, and is left out.
+  Active, completed and dropped projects are never reported.
+- **Untouched:** more than N × 24 hours since OmniFocus last changed the
+  project. Changing a task inside it counts: OmniFocus moves the project's
+  modification date with it. On 2026-12-02, no task in any of 54 projects was
+  newer than its project.
+- **Days** are whole days, rounded down.
+
+Before the first run:
+
+- OmniFocus should be open. If it has to start up, the read may take longer
+  than the 8 s it is allowed, and the run says so.
+- macOS asks once whether the program running it may control OmniFocus
+  (System Settings > Privacy & Security > Automation). That is whichever runs
+  swamp: Terminal for a run by hand, the desk's swamp service for the router.
+  Until it is allowed, the run fails with "Not authorized to send Apple events
+  to OmniFocus".
+
+## For the builder
+
+Built by puddleworks-factory from the app spec `omnifocus-housekeeping`.
+It reads every project with one `osascript` (JavaScript for Automation) call,
+five bulk property reads, and filters in TypeScript. See [CLAUDE.md](CLAUDE.md) for the bounded purpose and what is out of scope.
+
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/f69e315a-7fb1-4194-a902-0361fc0aef3b), version 2, hash `48eb4509933853b6356bd5bad02235b8dce34c325e5f98c5abd41e0d4205f2d5`.
+
+- Extension: `@puddleworks/omnifocus-housekeeping` in `extensions/models/omnifocus_housekeeping.ts`
+- Entry point: workflow `@puddleworks/omnifocus-housekeeping` in
+  `workflows/workflow-omnifocus-housekeeping.yaml`
+- Delivery method: `packaged_script`
+
+Create the model instance the workflow runs:
+
+```bash
+swamp model create @puddleworks/omnifocus-housekeeping omnifocus-housekeeping-model
 ```
 
-Then replace the placeholders:
+Run it:
 
-1. Rename the extension in `manifest.yaml`, `extensions/models/` and `contracts.ts`
-   (delete `example.ts`, its test and `workflows/workflow-example.yaml` once
-   yours exist).
-2. Rewrite this README and the puddle section of `CLAUDE.md`.
-3. Set `visibility:` in `manifest.yaml` (and `visibility:` in `ci.yml`). The repo's
-   visibility follows the extension's.
-4. Add the `SWAMP_API_KEY` and `SWAMP_SIGNIN_TOKEN` repository secrets (see
-   [puddle-tooling][tooling]) so the publish dry run can run.
-5. Run `swamp repo init --force --tool claude` so the repo gets its own `repoId`.
-
-## A web UI
-
-A web UI is Preact rendered on the server, written with `h()` in `.ts`, because
-the swamp registry rejects `.tsx`. Capture's page works this way ([ADR-006][ui]).
-
-## Checks
-
-```sh
-make test
-make contracts-check
-make guardrails-check
-make publish VISIBILITY=private DRY_RUN=1   # stops after the dry run
+```bash
+swamp workflow run @puddleworks/omnifocus-housekeeping
+swamp workflow run @puddleworks/omnifocus-housekeeping --input staleDays=30
 ```
 
-`puddle.mk` fetches the checks from the puddle-tooling release named by
-`TOOLING_REF` (default `v0.1.1`). Move to a newer release by changing it there
-and the `@vX.Y.Z` and `tooling-ref` in `ci.yml` together.
+Test it:
 
-[adr]: https://github.com/puddle-works/puddleworks-apps/blob/main/docs/adr/ADR-004-one-repo-per-puddle.md
-[tooling]: https://github.com/puddle-works/puddle-tooling
-[ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
+```bash
+DENO=$(swamp doctor extensions --json | jq -r '.denoPath')
+$DENO check extensions/models/omnifocus_housekeeping.ts
+$DENO test --allow-read extensions/models/
+```
+
+CI (`.github/workflows/ci.yml`) runs the tests and a publish dry run. The
+dry run needs two repository secrets, `SWAMP_API_KEY` and
+`SWAMP_SIGNIN_TOKEN`: `swamp auth token create` prints both.

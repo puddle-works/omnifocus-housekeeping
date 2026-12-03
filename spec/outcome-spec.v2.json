@@ -1,0 +1,98 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "f69e315a-7fb1-4194-a902-0361fc0aef3b",
+    "title": "OmniFocus housekeeping CLI",
+    "initialDescription": "OmniFocus accumulates clutter: empty and finished projects, duplicate tasks, stale on-hold projects, and open-task counts inflated by completed items. Cleaning it up is tedious in the app, and the scripting interface (AppleScript) is awkward and error-prone. We need a command-line tool for housekeeping that makes cleanup safe, repeatable and reviewable, for example deleting unused projects.\n\nConstraints:\n- Must be able to preview changes first (dry run) and confirm before deleting\n- Never delete a project container by mistake when removing duplicates\n- Report empty, finished and on-hold projects, duplicates, and counts that exclude completed items\n- Prefer dropping over deleting where OmniFocus allows it\n- macOS only, using OmniFocus's own scripting interface",
+    "currentProcess": "I review projects and tasks by hand in the OmniFocus app, or write one-off AppleScript snippets to find duplicates and empty projects, then delete or drop them manually.",
+    "url": "http://127.0.0.1:3002/requests/f69e315a-7fb1-4194-a902-0361fc0aef3b"
+  },
+  "specification": {
+    "version": 2,
+    "problemStatement": "OmniFocus fills up with clutter: empty and finished projects, duplicate tasks, stale on-hold projects, and open-task counts inflated by completed items. I review it by hand in the app or write one-off AppleScript snippets to find duplicates and empty projects, then drop or delete them manually. It is tedious and error-prone, and once a duplicate cleanup nearly took a project with it.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/omnifocus-housekeeping, that reports the on-hold projects in OmniFocus untouched for more than N days (default 90), each with its name, ID and days since it last changed. It changes nothing. A recipe answers \"omnifocus housekeeping report\" without calling a model.",
+    "scope": {
+      "in": [
+        "A report of on-hold projects untouched for more than N days (default 90), each with its name, OmniFocus ID and days since it last changed",
+        "Using OmniFocus's own scripting interface on macOS"
+      ],
+      "out": [
+        "Empty projects, finished projects, duplicate tasks and open-task counts",
+        "Dropping, deleting or changing anything in OmniFocus",
+        "Merging, renaming or moving tasks",
+        "Other todo systems, and triaging new todos (request #7)"
+      ]
+    },
+    "constraints": [
+      "It only reads OmniFocus; it never drops, deletes or edits anything",
+      "macOS only, through OmniFocus's scripting interface",
+      "Answered without calling any model"
+    ],
+    "assumptions": [
+      "OmniFocus is installed and running on this Mac and its scripting interface can be used by swamp"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "Asked \"omnifocus housekeeping report\", it answers each on-hold project untouched for more than 90 days, with its name, ID and days since it last changed"
+      },
+      {
+        "id": "AC2",
+        "text": "Asked \"what needs tidying in omnifocus\", it gives the same report"
+      },
+      {
+        "id": "AC3",
+        "text": "A run given staleDays reports only on-hold projects untouched for more than that many days"
+      },
+      {
+        "id": "AC4",
+        "text": "Active, completed and dropped projects are never reported"
+      },
+      {
+        "id": "AC5",
+        "text": "When no on-hold project is stale, the answer is \"OmniFocus has nothing to tidy.\""
+      },
+      {
+        "id": "AC6",
+        "text": "OmniFocus is unchanged after any run"
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "omnifocus housekeeping report",
+          "answer": "The on-hold projects in OmniFocus untouched for more than 90 days, each with its name, ID and days since it last changed."
+        },
+        {
+          "phrase": "what needs tidying in omnifocus",
+          "answer": "The same report: the stale on-hold projects."
+        }
+      ],
+      "pieces": [],
+      "whenEmpty": "OmniFocus has nothing to tidy.",
+      "candidateExtensions": []
+    },
+    "effects": {
+      "kind": "read",
+      "changes": []
+    },
+    "changeSummary": "Narrowed to a read-only report of stale on-hold projects; the other checks and dropping are left out."
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "Mark Ellens",
+      "email": ""
+    },
+    "agreedAt": "2026-12-02T12:53:28.383Z",
+    "specHash": "48eb4509933853b6356bd5bad02235b8dce34c325e5f98c5abd41e0d4205f2d5"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "Mark Ellens",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-02T12:53:28.383Z"
+}
